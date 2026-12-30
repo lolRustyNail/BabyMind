@@ -4,15 +4,16 @@
 
 松果 CAM 在本地记录宝宝的活动，电脑端用 MiniCPM-V 帮你找回记得的那一幕。
 
-[▶ 观看 90 秒宣传片](docs/BabyMind-90s.mp4) · [快速体验](#快速体验) · [Windows 原生构建](docs/windows.md) · [睡前故事](#用家长的声音讲睡前故事) · [双端部署](docs/deployment.md) · [功能一览](#功能一览) · [本地推理](#本地推理) · [源码导航](#源码导航)
+[🌐 在线网页版](https://lolrustynail.github.io/BabyMind/) · [▶ 观看 90 秒宣传片](docs/BabyMind-90s.mp4) · [快速体验](#快速体验) · [Windows 原生构建](docs/windows.md) · [睡前故事](#用家长的声音讲睡前故事) · [双端部署](docs/deployment.md) · [功能一览](#功能一览) · [本地推理](#本地推理) · [源码导航](#源码导航)
 
 [![点击观看 BabyMind 宣传片，从四段相似录像中找回宝宝伸手拿黄色圆环的瞬间](docs/promo-cover.jpg)](docs/BabyMind-90s.mp4)
 
-**只记得一个黄色圆环，能找到宝宝伸手的那一刻吗？** 点击封面观看 90 秒演示。本片为纯音乐版，也可以在 [本地网页](README.html) 中按章节播放。
+**只记得一个黄色圆环，能找到宝宝伸手的那一刻吗？** 点击封面观看 90 秒演示。本片为纯音乐版，也可以在 [在线网页版](https://lolrustynail.github.io/BabyMind/#film)（或本地打开 [README.html](README.html)）中按章节播放。
 
 *片中使用 Blender 仿真和早期界面，测试结果来自合成场景。Tab5 回放与手机协作是规划演示，当前交付范围为松果 CAM 和 Windows 上位机。*
 
-如果当前看到的是 Markdown 源码，请打开同目录的 [README.html](README.html) 查看网页预览。
+> [!TIP]
+> 推荐查看完整图文排版与在线视频演示：[BabyMind 在线网页版](https://lolrustynail.github.io/BabyMind/)；如已下载源码，也可以在浏览器中直接打开同目录的 [README.html](README.html)。
 
 ## 快速体验
 
