@@ -1,0 +1,365 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BabyMind · 实时观察</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1050px;padding:24px;background:#f3f6f4;color:#193838;font:15px system-ui}
+header,section,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{margin:8px 0 24px;flex-wrap:wrap}b{font-size:24px}small,footer{color:#546e6b}article{background:white;padding:20px;border-radius:20px;margin-bottom:16px}main{display:grid;grid-template-columns:1.1fr 1fr;gap:18px}canvas{width:100%;display:block}#pose{background:#112f37;border-radius:14px;margin:14px 0}strong{display:block;font-size:30px}#status{color:#00695e}#rows{max-height:295px;overflow:auto}.row{padding:9px 0;border-bottom:1px solid #edf2ef;font-variant-numeric:tabular-nums}h3{margin:0 0 12px}input,button{padding:12px;border-radius:10px;border:1px solid #abc8bf}button{color:white;background:#12685b}#trend{height:86px}footer{line-height:1.8}@media(max-width:700px){main{display:block}body{padding:14px}}
+button,select{padding:8px;border:1px solid #c0ddd7;border-radius:9px}label,button,select{cursor:pointer}.bar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:10px 0}#summary{line-height:1.9}#pose{aspect-ratio:1}#motionPanel b{font-size:18px;color:#15675b}#motionPanel h3{margin:0}#liveActs{color:#15675b;font-weight:600}#motionPanel table{width:100%;margin:12px 0;text-align:left;border-collapse:collapse}#motionPanel th,#motionPanel td{padding:7px 2px;border-bottom:1px solid #e3ebe8}#motionPanel details{margin-top:10px;color:#426760;font-size:14px;line-height:1.7}#motionPanel summary{cursor:pointer}#activity{margin:8px 0} @media(max-width:700px){main{display:flex;flex-direction:column;gap:0}main>div{display:contents}main>div:first-child>article:nth-child(2){order:3}#motionPanel{font-size:14px}}#library{min-width:0}#clipList{margin-top:12px;max-height:230px;overflow:auto}#clipList button{display:block;text-align:left;width:100%;margin:5px 0;background:#eaf5f1;color:#13564f}#shot,#clipSeek{width:100%;display:block;margin:10px 0}#shot{aspect-ratio:1;border-radius:12px;background:#142936}#library details{margin:10px 0;font-size:14px}#library button:disabled{opacity:.5;cursor:default}#clipTitle{font-size:15px}#delClip{background:#944435}#player{margin:15px 0}#library h3{margin:0}#recStatus{font-weight:600}#askForm input{flex:1;min-width:0}#quick button{background:#ebf4f0;color:#125348}#answer{line-height:1.75}#qa h3{margin:0}#qa{scroll-margin-top:15px}#visualNote{background:#eef6f4;padding:12px;border-radius:12px;margin-top:10px;line-height:1.65}#visualNote h3{font-size:16px}#visualFrames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:10px}#visualFrames button{background:#fff;color:#125348;font-size:12px;padding:4px}#visualFrames img{display:block;width:100%;border-radius:6px;margin-bottom:4px}#visionButton{background:#304d78}</style>
+<style>
+body{background:#fff8ee;color:#324c43;font-family:"Microsoft YaHei UI",sans-serif}
+header b{color:#21594b}header b em{font-style:normal;color:#9f4f31}
+article{border:1px solid #f4e9d8;box-shadow:0 6px 24px #76492408}
+#watchbar{display:flex;gap:14px;align-items:center;padding:16px 20px;background:#e3f3e9;border-radius:20px;margin-bottom:16px;color:#225848;flex-wrap:wrap}
+#watchbar[data-warn="1"]{background:#ffe2d3;color:#833521}
+#watchbar strong{font-size:18px}#watchbar span:last-child{margin-left:auto}
+.bar button,#quick button{font:inherit;border-radius:18px;background:#e9f5ef;border:0;color:#21594b}
+#quick button:hover,.bar button:hover{background:#d3ebdc}
+#quick button:focus-visible,button:focus-visible{outline:3px solid #be784a}
+#quick{row-gap:6px}#quick button{font-size:14px}#askBtn{background:#286554;color:white;padding:9px 22px}
+@media(max-width:600px){body{padding:13px}article{padding:14px}#watchbar{gap:6px}#watchbar span:last-child{margin-left:0}}
+</style>
+<header><b><em>Baby</em>Mind <small>实时观察</small></b><span id="status">正在连接</span></header>
+<div id="watchbar" role="status" aria-live="polite"><strong id="watchTitle">等候设备</strong><span id="watchDetail">正在确认相机连接</span><span id="sound"></span></div>
+<form hidden><input type="password" placeholder="输入设备访问码" required><button>连接</button></form>
+<article id="qa">
+<section><h3>问问 BabyMind</h3><small>本地查询 · 不读取录像画面</small></section>
+<form id="askForm" class="bar"><input id="question" maxlength="120" autocomplete="off" placeholder="例如，最近 30 分钟踢腿几次？" required><button id="askBtn">查询</button></form>
+<div class="bar" id="quick"><button>最近一段录像为什么触发？</button><button>今天什么时候最活跃？</button><button>刚才为什么提醒？</button><button>今天口鼻看得清吗？</button><button>昨晚和前晚活动次数对比</button><button>今天有低活动记录吗？</button></div>
+<p id="answer" role="status">可查询今天、昨天、前天，或最近 24 小时内的指定时长。“刚才”指近 5 分钟，点“解读这段”可查指定录像。</p>
+<small id="basis"></small> <button hidden id="replayAnswer">回看对应片段</button></article>
+<main><div><article><section><span>实时骨架 · B 640</span><small id="fps">—</small></section><div class="bar"><label><input id="live" type="checkbox" autocomplete="off">实时画面</label><label><input type="checkbox" id="edit">框选床铺</label></div><canvas id="pose" width="640" height="640"></canvas><div class="bar"><button id="save">保存区域</button><button id="reset">恢复全画面</button><small id="msg"></small></div><small>开启框选后拖动。先让宝宝单独入镜。多人出现时尝试延续跟踪，目标不明则暂停计数。重存区域可重新定位。区域外画面仍可见。</small><br><small id="hint">等待设备</small></article><article id="library">
+<section><h3>事件回放</h3><small id="recStatus">连接中</small></section>
+<div class="bar"><button id="enableRec" disabled>开启事件录像</button><button id="markRec" disabled>标记此刻</button><select id="clipFilter" aria-label="筛选事件"><option value="">全部事件</option></select></div>
+<small id="recHint"></small>
+<details><summary>触发条件与保存规则</summary>
+<p>仅主动开启后缓存画面。连续扭头、强活动、翻身或背对镜头候选、持续手近脸、鼻眼点位丢失、多人入镜、疑似抱起、靠近边缘、目标不可见、画面异常或持续高音候选均可触发。同类自动事件 15 秒内不重复记录。声音提示需在设备上单独开启。</p>
+<p>全画面 640 × 640，无音频，约 5 帧/秒。取触发前 5 秒至后 10 秒，刚开启时前段可能不足。保存至松果 CAM，最多 7 天、80 段或 512 MiB，先到上限先清理旧片。关闭会放弃未完成片段，已保存片段可单独删除。重启服务后默认关闭。持有访问码者可查看和管理录像。</p></details>
+<div id="player" hidden>
+<section><b id="clipTitle"></b><button id="closeClip">关闭回放</button></section>
+<img id="shot" alt="事件回放画面">
+<input type="range" min="0" id="clipSeek" value="0" aria-label="回放进度">
+<section><small id="clipTime"></small><small>0 秒为触发点</small></section>
+<div class="bar"><button id="clipPlay">播放</button><button id="clipZero">跳到触发点</button><select id="clipRate" aria-label="回放速度"><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option></select><button id="explain">触发依据</button><button id="visionButton">看画面 · MiniCPM-V</button><button id="delClip">删除此段</button></div>
+<small>点击“看画面”后，电脑本地模型仅分析所选片段的 6 帧，不上传、不另存。</small>
+<div id="visualNote" hidden><h3>画面观察 · MiniCPM-V 4.7</h3><p role="status" id="visualResult"></p><div id="visualFrames"></div>
+<small>点击编号回看。抽帧可能遗漏动作，生成描述可能有误，不能判断呼吸或安全状况。</small></div>
+</div>
+<div id="clipList">暂无录像</div>
+</article>
+<article><section><b style="font-size:18px">观察日报</b><select id="dates"></select></section><p id="summary">等待同步</p><small id="engine"></small></article></div>
+<div><article id="motionPanel">
+<section><h3>当前活动</h3><b id="level">等待中</b></section>
+<p id="liveActs">—</p>
+<section><span>面部点位</span><span id="face">—</span><span>姿态</span><span id="posture">—</span></section>
+<canvas id="activity" width="600" height="96" aria-label="最近一分钟相对活动强度"></canvas>
+<section><small>近 60 秒 · 灰色短线表示缺测</small><small>强度 0–100</small></section>
+<table><thead><tr><th>今日分项</th><th>宝宝左侧</th><th>宝宝右侧</th></tr></thead><tbody id="sides"></tbody></table>
+<small id="special"></small>
+<details><summary>如何理解这些数字</summary>
+<p>强度根据最近约 1 秒的可见点位移估算。手脚幅度按相对肩宽的位移分级，连续可见约 0.23 秒才显示。双侧同时活动会分侧计数，总数会合并相邻动作。转脸方向只统计能分辨方向的位移，扭头总数也含歪头。</p>
+<p>鼻眼点位不代表口鼻通畅。仰卧和侧卧假设镜头近似俯拍，依据肩、髋与躯干比例推测。正面转为侧面可能触发翻身。多人入镜后目标消失或明显放大并移动，可能触发抱起候选。手机切片、镜像、手抖或被子都可能造成误判。</p></details></article>
+<article><h3>今日候选动作</h3><section id="counts"></section></article>
+<article><section>近 60 分钟活动段数 <small id="peak"></small></section><canvas id="trend" width="600" height="120"></canvas><section><small>59 分钟前</small><small>当前分钟</small></section></article>
+<article><h3>最近记录 <small>· 最多 80 条</small></h3><div id="rows">等待同步</div></article></div></main>
+<footer>实时预览与事件录像独立控制，录像默认关闭。板端保留 7 天事件。扭头含歪头，挥手和踢腿依据腕部和足部位移估算。活动段合并间隔不超过 0.45 秒的动作，含肩线变化。遮挡会影响结果，空白时段也可能是设备离线。仅供观察，不能用于判断呼吸或替代看护。</footer>
+<script>
+const $=id=>document.getElementById(id),form=document.querySelector('form'),names={head:'扭头',hand:'挥手',leg:'踢腿',body:'活动段'}
+let key=location.hash.slice(1)||sessionStorage.keyBM||'',prev=''
+history.replaceState(null,'','/')
+function paint(p,img){
+ const c=$('pose').getContext('2d')
+ c.clearRect(0,0,640,640)
+ if(img)c.drawImage(img,0,0,640,640)
+ else c.fillStyle='#2c4950'
+ if(!img)for(let i=20;i<640;i+=40)for(let j=20;j<640;j+=40)c.fillRect(i,j,3,3)
+ c.lineWidth=6;c.strokeStyle='#70e6c5'
+ for(const [a,b] of [[0,1],[0,2],[1,3],[2,4],[5,6],[5,7],[7,9],[6,8],[8,10],[5,11],[6,12],[11,12],[11,13],[13,15],[12,14],[14,16]]){
+ if(p[a]&&p[b]){c.beginPath();c.moveTo(...p[a]);c.lineTo(...p[b]);c.stroke()}}
+ p.forEach((pt,i)=>{if(pt){c.fillStyle=i<5?'#ffca80':'#fff';c.beginPath();c.arc(...pt,8,0,7);c.fill()}})
+}
+function time(ts){return new Date((ts+28800)*1000).toISOString().slice(5,19).replace('T',' ')}
+let roi=[0,0,640,640],draft=null,anchor=null,version=0,latest=null,background=null
+const live=$('live'),canvas=$('pose')
+function redraw(){
+ paint(latest?.points||[],live.checked?background:null)
+ const c=canvas.getContext('2d'),[x,y,r,b]=draft||roi
+ c.save();c.strokeStyle=draft?'#ffc776':'#52edd3';c.lineWidth=4;c.setLineDash([12,8]);c.strokeRect(x,y,r-x,b-y);c.restore()
+}
+function coord(e){
+ const s=canvas.getBoundingClientRect()
+ return [e.clientX-s.left,e.clientY-s.top].map(v=>Math.max(0,Math.min(640,Math.round(v*640/s.width))))
+}
+canvas.onpointerdown=e=>{
+ if(!$('edit').checked)return
+ anchor=coord(e);canvas.setPointerCapture(e.pointerId)
+}
+canvas.onpointermove=e=>{
+ if(!anchor)return
+ const [x,y]=anchor,[a,b]=coord(e)
+ draft=[Math.min(x,a),Math.min(y,b),Math.max(x,a),Math.max(y,b)]
+ redraw()
+}
+canvas.onpointerup=e=>{canvas.onpointermove(e);anchor=null}
+canvas.onpointercancel=()=>{anchor=null}
+live.onchange=()=>{version++;background=null;redraw()}
+$('edit').onchange=()=>{canvas.style.touchAction=$('edit').checked?'none':'auto';draft=null;anchor=null;redraw()}
+async function save(box){
+ if(!box||box[2]-box[0]<80||box[3]-box[1]<80){$('msg').textContent='请拖出至少 80 × 80 的区域';return}
+ try{
+ const r=await fetch('/roi',{method:'POST',headers:{Authorization:'Bearer '+key},body:JSON.stringify(box)})
+ if(!r.ok)throw Error()
+ roi=box;draft=null;$('edit').checked=false;$('edit').onchange();$('msg').textContent='已保存至设备'
+ }catch{$('msg').textContent='保存失败，请重试'}
+}
+$('save').onclick=()=>save(draft)
+$('reset').onclick=()=>save([0,0,640,640])
+let diaries=[],nextRefresh=0
+function showReport(){
+ const r=diaries.find(v=>v.date===$('dates').value)||diaries[0]
+ if(!r)return
+ const s=r.stats,p=r.peak
+ const detail='记录到扭头 '+(s.head||0)+' 次、挥手 '+(s.hand||0)+' 次、踢腿 '+(s.leg||0)+' 次。'
+ const span='共记录 '+(s.body||0)+' 段活动。'+(p?'活动段最多的时段从 '+p[0]+' 时开始，该小时记录 '+p[1]+' 段。':'')
+ const coverage='有效跟踪约 '+Math.floor((r.seconds||0)/60)+' 分 '+((r.seconds||0)%60)+' 秒。跟踪时长从本次升级开始累计。'
+ $('summary').textContent=([[detail,span,coverage],[span,detail,coverage],[coverage,span,detail]][r.report?.[1]??2]).join(' ')
+ $('engine').textContent=r.report?'MiniCPM 本地选取重点 · '+time(r.report[0])+' · 数据按板端统计更新':'板端统计 · 打开电脑看板可由 MiniCPM 选取重点'
+}
+$('dates').onchange=showReport
+async function reports(){
+ nextRefresh=Date.now()+15000
+ try{
+ const resp=await fetch('/reports',{headers:{Authorization:'Bearer '+key},signal:AbortSignal.timeout(4000)})
+ if(!resp.ok)throw Error()
+ diaries=await resp.json()
+ const old=$('dates').value
+ $('dates').replaceChildren(...diaries.map(d=>new Option(d.date,d.date)))
+ if(diaries.some(d=>d.date===old))$('dates').value=old
+ showReport()
+ }catch{$('engine').textContent='日报同步中断'}
+}
+
+const extraNames={turnL:'向左转',turnR:'向右转',handL:'左手活动',handR:'右手活动',legL:'左腿活动',legR:'右腿活动',nearL:'左手近脸',nearR:'右手近脸',multi:'多人入镜',lift:'疑似抱起',roll:'疑似翻身'}
+Object.assign(extraNames,{nose:'鼻部点位不清',hidden:'鼻眼点位丢失',near:'持续手近脸',view:'画面不清',shift:'取景变化',back:'疑似背对镜头',edge:'靠近区域边缘',away:'目标持续不可见',quiet:'进入低活动时段',resume:'恢复活动',still:'长时间低活动',gap:'观察中断',sound:'持续高音候选'})
+const trackingNames={single:'单人跟踪中',retained:'多人入镜 · 已延续跟踪',empty:'未检出人体',outside:'目标在区域外',unclear:'双肩不清',ambiguous:'多人目标待确认',changed:'目标变化 · 暂停计数',acquiring:'正在重新确认',blocked:'请检查取景'}
+const imageStates={dark:'画面过暗',flat:'画面缺少细节',frozen:'画面疑似冻结',shift:'取景差异较大，请检查位置'}
+function watchState(d){
+ const o=d?.obs, alerts=(o?.flags||[]).map(k=>k==='view'||k==='shift'?imageStates[o.view]||extraNames[k]:extraNames[k]).filter(Boolean)
+ const title=!d?'连接中断':alerts.length?'请查看现场':d.inside?'观察中':'等待有效目标'
+ const track=trackingNames[o?.track]||(d?.inside?'单人跟踪中':'未跟踪')
+ const detail=!d?'正在重试，暂时无法观察':alerts.length?alerts.join(' · '):track+(o?.quiet_seconds>=90?' · 低活动约 '+Math.floor(o.quiet_seconds/60)+' 分钟':'')
+ for(const [id,value] of [['watchTitle',title],['watchDetail',detail]])if($(id).textContent!==value)$(id).textContent=value
+ $('watchbar').dataset.warn=!d||alerts.length?'1':'0'
+ $('sound').textContent=o?.audio==='on'?(o.sound_seconds?'高音约 '+o.sound_seconds+' 秒':'麦克风已开启'):o?.audio==='unavailable'?'麦克风不可用':''
+}
+function showObs(d){
+ watchState(d)
+ const o=d?.obs,score=o?.score
+ $('level').textContent=score==null?'暂不可判':(score<13?'安静':score<36?'轻微活动':'活跃')+' · '+score
+ $('face').textContent=({clear:'鼻眼齐全',partial:'部分可见',lost:'鼻眼未检出'})[o?.face]||'不可判'
+ $('posture').textContent=({front:'疑似仰卧',side:'疑似侧卧',back:'疑似背对镜头'})[o?.posture]||'不可判'
+ $('liveActs').textContent=o?.active.length?o.active.map(k=>extraNames[k]).join(' · '):'—'
+ const c=$('activity').getContext('2d')
+ c.clearRect(0,0,600,96)
+ for(let i=0;i<120;i++){
+  const v=o?.curve?.[o.curve.length-120+i]
+  c.fillStyle=v==null?'#d7e4e1':v<13?'#82a9ad':v<36?'#138574':'#d78037'
+  c.fillRect(i*5,94,4,-(v==null?2:Math.max(5,v*.91)))
+ }
+ const amp=n=>n==null?'不可判':n<.12?'微小':n<.32?'小幅':n<.65?'中幅':'大幅'
+ $('sides').innerHTML=['turn','hand','leg','near'].map((k,i)=>{
+  const cell=j=>{
+   const n=o?.limbs[j][k],key=k+'LR'[j]
+   return '<td>'+(d?(d.today[key]||0):'—')+((i===1||i===2)?' <small>'+amp(n)+'</small>':'')+'</td>'
+  }
+  return '<tr><td>'+['转脸','手部','腿部','手近脸'][i]+'</td>'+cell(0)+cell(1)+'</tr>'
+ }).join('')
+ $('special').textContent=d?'多人入镜 '+(d.today.multi||0)+' · 疑似抱起 '+(d.today.lift||0)+' · 疑似翻身 '+(d.today.roll||0):'—'
+}
+
+function render(d,img){
+ if(d.age>2)throw Error()
+ $('status').textContent='在线 · '+time(d.now)
+ $('fps').textContent=d.fps+' FPS'
+ $('hint').textContent=trackingNames[d.obs?.track]||(d.inside?'单人跟踪中':'未锁定目标，暂停计数')
+ if(Date.now()>refreshAt&&!loadingClips){loadingClips=true;recorder()}
+ showObs(d);latest=d;roi=d.roi;background=img;redraw();if(Date.now()>nextRefresh)reports()
+ const tag=JSON.stringify([d.recent,Math.floor(d.now/60)])
+ if(prev===tag)return
+ prev=tag
+ $('counts').innerHTML=Object.entries(names).map(([k,v])=>'<div>'+v+'<strong>'+(d.today[k]||0)+'</strong></div>').join('')
+ $('rows').innerHTML=d.recent.map(([ts,k])=>'<div class="row">'+(names[k]||extraNames[k]||'其他')+'<small>'+time(ts)+'</small></div>').join('')||'暂无记录'
+ const c=$('trend').getContext('2d'),max=Math.max(0,...d.trend.map(x=>x[1]))
+ $('peak').textContent='峰值 '+max+' 段/分'
+ c.clearRect(0,0,600,120)
+ for(let i=0;i<60;i++){c.fillStyle='#d7e7e3';c.fillRect(i*10,114,7,4)}
+ for(const [m,n] of d.trend){c.fillStyle='#12816f';c.fillRect((59+m-Math.floor(d.now/60))*10,114,7,-100*n/max)}
+}
+const reasons={turns:'连续扭头',burst:'剧烈活动',roll:'疑似翻身',hidden:'鼻眼点位丢失',multi:'多人入镜',lift:'疑似抱起',manual:'手动标记',nose:'鼻部点位不清',near:'持续手近脸',view:'画面不清',shift:'取景变化',away:'原目标不可见',back:'疑似背对镜头',edge:'靠近区域边缘',sound:'持续高音候选'}
+for(const k of ['nose','near','view','shift','back','edge','away','sound'])reasons[k]=extraNames[k]
+for(const [k,v] of Object.entries(reasons))$('clipFilter').add(new Option(v,k))
+let library=null,refreshAt=0,clipIndex=0,sequence=[],selected=null,playTimer=0,requestId=0,listTag='',loadingClips=false
+const label=m=>m.why.map(k=>reasons[k]).join(' · ')
+function listClips(){
+ const list=$('clipList'),items=library?.items.filter(m=>!$('clipFilter').value||m.why.includes($('clipFilter').value))||[]
+ list.replaceChildren()
+ if(!items.length)list.textContent='暂无匹配录像'
+ for(const m of items){
+  const b=document.createElement('button')
+  b.textContent=time(m.ts)+'　'+label(m)+'　'+((m.last-m.first)/1000).toFixed(1)+' 秒'
+  b.onclick=()=>openClip(m)
+  list.append(b)
+ }
+}
+$('clipFilter').onchange=listClips
+async function recorder(op,params={}){
+ if(!key)return
+ if(op)loadingClips=true
+ try{
+ const headers={Authorization:'Bearer '+key}
+ if(op){
+  const reply=await fetch('/record',{method:'POST',headers,body:JSON.stringify({op,...params}),signal:AbortSignal.timeout(6000)})
+  if(!reply.ok)throw Error()
+  if(op==='delete')closeClip()
+ }
+ const r=await fetch('/clips',{headers,signal:AbortSignal.timeout(6000)})
+ if(!r.ok)throw Error()
+ library=await r.json()
+ $('enableRec').disabled=false
+ $('enableRec').textContent=library.enabled?'关闭事件录像':'开启事件录像'
+ $('markRec').disabled=!library.enabled
+ $('recStatus').textContent=(library.enabled?'● 录像已开启':'录像关闭')+' · '+library.items.length+' 段'
+ $('recHint').textContent=({disk:'存储空间不足或写入失败',jpeg:'画面编码异常',busy:'队列已满，有片段未保存'})[library.error]||(library.pending?'正在收集或保存 '+library.pending+' 段，请保持录像开启':library.enabled?'等待触发 · 事件前 5 秒至后 10 秒':'关闭时不缓存录像，实时画面开关独立')
+ const tag=JSON.stringify(library.items)
+ if(tag!==listTag){listTag=tag;listClips()}
+ }catch{
+ $('recStatus').textContent='状态未知'
+ $('recHint').textContent='请求失败，请核对设备连接及录像状态'
+ $('enableRec').disabled=$('markRec').disabled=true
+ }finally{loadingClips=false;refreshAt=Date.now()+2000}
+}
+$('enableRec').onclick=()=>{
+ if(library.enabled){
+  if(!library.pending||confirm('关闭将放弃未完成的录像，继续吗？'))recorder('off')
+ }else if(confirm('开启后，松果 CAM 会缓存并自动保存全画面，包括床铺框外区域。所有持有访问码的人均可回看，最多保留 7 天。确认开启吗？'))recorder('on',{consent:true})
+}
+$('markRec').onclick=()=>{recorder('mark');$('recHint').textContent='已请求标记，约 10 秒后可回放'}
+function stopPlay(){clearTimeout(playTimer);playTimer=0;$('clipPlay').textContent='播放'}
+function closeClip(){resetVision();requestId++;stopPlay();sequence=[];selected=null;$('shot').removeAttribute('src');$('player').hidden=true}
+function seekClip(n){
+ clipIndex=Math.min(sequence.length-1,Math.max(n,0))
+ const [offset,jpg]=sequence[clipIndex]
+ $('shot').src='data:image/jpeg;base64,'+jpg
+ $('clipSeek').value=clipIndex
+ $('clipTime').textContent=(offset>0?'+':'')+(offset/1000).toFixed(2)+' 秒'
+}
+function advance(){
+ if(clipIndex>=sequence.length-1)return stopPlay()
+ $('clipPlay').textContent='暂停'
+ playTimer=setTimeout(()=>{seekClip(clipIndex+1);advance()},(sequence[clipIndex+1][0]-sequence[clipIndex][0])/$('clipRate').value)
+}
+async function openClip(m){
+ closeClip()
+ const id=requestId
+ $('recHint').textContent='正在读取片段…'
+ try{
+ const r=await fetch('/clip/'+m.id,{headers:{Authorization:'Bearer '+key},signal:AbortSignal.timeout(20000)})
+ if(!r.ok)throw Error()
+ const lines=(await r.text()).trim().split('\n')
+ if(id!==requestId)return
+ if(JSON.parse(lines.shift()).id!==m.id||lines.length!==m.count)throw Error()
+ sequence=lines.map(line=>{const [ms,b]=line.split(' ');return [+ms,b]})
+ selected=m
+ $('clipTitle').textContent=label(m)+' · '+time(m.ts)
+ $('player').hidden=false
+ $('clipSeek').max=sequence.length-1
+ $('recHint').textContent=''
+ seekClip(0);advance();$('player').scrollIntoView({block:'nearest'})
+ }catch{if(id===requestId)alert('片段读取失败，可能已过期或网络中断')}
+}
+$('clipPlay').onclick=()=>{if(playTimer)return stopPlay();if(clipIndex===sequence.length-1)seekClip(0);advance()}
+$('clipSeek').oninput=e=>{stopPlay();seekClip(+e.target.value)}
+$('clipZero').onclick=()=>{stopPlay();seekClip(sequence.reduce((a,x,i)=>Math.abs(x[0])<Math.abs(sequence[a][0])?i:a,0))}
+$('closeClip').onclick=closeClip
+$('delClip').onclick=()=>{if(selected&&confirm('永久删除这一段录像？'))recorder('delete',{id:selected.id})}
+
+
+const visionButton=$('visionButton')
+function resetVision(){
+ $('visualNote').hidden=true
+ $('visualResult').textContent=''
+ $('visualFrames').replaceChildren()
+ visionButton.disabled=false
+}
+visionButton.onclick=async()=>{
+ if(!selected||visionButton.disabled)return
+ stopPlay()
+ const id=selected.id,serial=requestId
+ visionButton.disabled=true
+ $('visualFrames').replaceChildren()
+ $('visualNote').hidden=false
+ $('visualResult').textContent='正在电脑上启动 MiniCPM-V，分析触发前后的 6 帧…'
+ try{
+  const res=await fetch('/vision',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({id}),signal:AbortSignal.timeout(220000)})
+  if(!res.ok)throw Error()
+  const result=await res.json()
+  if(serial!==requestId||selected?.id!==id)return
+  $('visualResult').textContent=result.error||"逐帧观察 · 点击图片核对原片，左右以画面为准。"
+  if(result.error)return
+  result.offsets.forEach((ms,i)=>{
+   const idx=sequence.findIndex(frame=>frame[0]===ms)
+   if(idx<0)return
+   const b=document.createElement('button'),pic=new Image()
+   b.type='button';pic.alt='关键帧 '+(i+1);pic.src='data:image/jpeg;base64,'+sequence[idx][1]
+   b.append(pic,(i+1)+' · '+(ms>0?'+':'')+(ms/1000).toFixed(1)+' 秒')
+   const note=document.createElement('div')
+   note.textContent=result.notes[i];note.style.cssText='text-align:left;line-height:1.5;margin-top:4px;color:#223b40'
+   b.append(note)
+   b.onclick=()=>{stopPlay();seekClip(idx)}
+   $('visualFrames').append(b)
+  })
+ }catch{if(serial===requestId)$('visualResult').textContent='本地视觉解读未完成，请重新打开电脑版 Monitor.cmd 后重试。'}
+ finally{if(serial===requestId)visionButton.disabled=false}
+}
+
+const askBox=$('question')
+let asking=false
+async function ask(q,id){
+ if(asking||!q.trim())return
+ if(!key){$('answer').textContent='请先连接设备';return}
+ asking=true;$('askBtn').disabled=true
+ $('answer').textContent='正在核对板端记录…';$('basis').textContent='';$('replayAnswer').hidden=true
+ try{
+ const response=await fetch('/ask',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({q,id}),signal:AbortSignal.timeout(60000)})
+ if(!response.ok)throw Error()
+ const r=await response.json()
+ $('answer').textContent=r.answer;$('basis').textContent=[r.engine,r.source].filter(Boolean).join(' · ')
+ if(r.clip){
+ $('replayAnswer').hidden=false
+ $('replayAnswer').onclick=async()=>{
+ await recorder()
+ const m=library?.items.find(v=>v.id===r.clip)
+ if(m)openClip(m);else $('basis').textContent='片段已过期或设备暂时离线'
+ }
+ }
+ }catch{$('answer').textContent='查询未完成，请确认设备在线并重新打开新版看板。'}
+ finally{asking=false;$('askBtn').disabled=false}
+}
+$('askForm').onsubmit=e=>{e.preventDefault();ask(askBox.value)}
+for(const btn of document.querySelectorAll('#quick button'))btn.onclick=()=>{askBox.value=btn.textContent;ask(askBox.value)}
+$('explain').onclick=()=>{if(!selected)return;stopPlay();askBox.value='这一段为什么触发录像？';ask(askBox.value,selected.id);$('qa').scrollIntoView({block:'start'})}
+
+
+async function poll(){
+ if(!key){form.hidden=false;$('status').textContent='需要访问码';return}
+ try{
+ const v=version;const r=await fetch(live.checked&&!document.hidden?'/live':'/state',{headers:{Authorization:'Bearer '+key},signal:AbortSignal.timeout(3000)})
+ if(r.status===403){key='';sessionStorage.removeItem('keyBM');form.hidden=false;$('status').textContent='访问码无效';return}
+ const d=await r.json();let img=null
+ if(d.jpg&&live.checked&&v===version){img=new Image();img.src='data:image/jpeg;base64,'+d.jpg;await img.decode()}
+ if(v===version)render(d,img);sessionStorage.keyBM=key
+ }catch{$('status').textContent='连接中断 · 自动重试';latest=null;background=null;paint([]);showObs(null);$('fps').textContent='—';$('hint').textContent='无实时数据'}
+ setTimeout(poll,180)
+}
+form.onsubmit=e=>{e.preventDefault();key=form.elements[0].value.trim();form.hidden=true;poll()}
+poll()
+</script></html>
+

@@ -1,0 +1,124 @@
+/* Privacy settings and per-clip approval share the PC app's day/night palette. */
+.side { overflow-y: auto; }
+.privacy-home, .privacy-stack { display: grid; gap: 18px; min-width: 0; align-content: start; }
+.privacy-home { width: 100%; max-width: 1290px; margin: 0 auto; }
+.privacy-home .btn, .review-link { text-decoration: none; }
+.privacy-home p { font-size: 14px; line-height: 1.72; color: var(--ink-2); margin: 0; }
+.privacy-home .privacy-copy { line-height: 1.68; font-size: 13px; margin-top: 8px; }
+.privacy-home .btn, .approval-card .btn { display: inline-flex; align-items: center; justify-content: center; }
+.privacy-home button:focus-visible, .privacy-home a:focus-visible,
+.privacy-home summary:focus-visible, .approval-card summary:focus-visible,
+.review-link:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.privacy-lead { position: relative; overflow: hidden; padding: 0 24px 22px;
+  background: linear-gradient(115deg, var(--paper) 38%, var(--paper-2)); }
+.privacy-lead::after { content: ""; width: 510px; height: 290px; border-radius: 50%;
+  background: var(--leaf-soft); opacity: .65; position: absolute; right: -134px; top: -154px; }
+.privacy-intro { position: relative; z-index: 1; display: flex; justify-content: space-between;
+  align-items: center; gap: 14px; min-height: 150px; padding: 17px 5px 11px; }
+.privacy-intro h2 { font-size: clamp(19px, 2vw, 25px); letter-spacing: .03em; line-height: 1.5; margin: 9px 0 3px; }
+.privacy-status-line { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.privacy-status-line .pill { padding: 4px 12px; font-size: 12.5px; }
+.privacy-status-line .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.privacy-demo { font-size: 12.5px; color: var(--demo-ink); }
+.privacy-bear { width: clamp(170px, 21vw, 248px); margin-right: 3.2%; flex-shrink: 0; }
+.privacy-providers { display: flex; position: relative; z-index: 1; gap: 13px; margin: 0; min-width: 0; padding: 0; border: 0; }
+.privacy-providers legend { font-weight: 650; font-size: 15px; margin: 0 0 10px; padding: 0; }
+.privacy-provider { position: relative; background: var(--field); border: 1.5px solid var(--line);
+  flex: 1 1 0; display: flex; align-items: center; gap: 12px; padding: 17px 32px 17px 15px;
+  border-radius: 18px; cursor: pointer; transition: background-color .18s, border-color .18s; }
+.privacy-provider:hover { border-color: var(--leaf); background: var(--field-hover); }
+.privacy-provider input { position: absolute; width: 1px; height: 1px; opacity: 0; margin: 0; }
+.privacy-provider:has(input:checked) { background: var(--aiok-bg); border-color: var(--leaf);
+  box-shadow: inset 0 0 0 .5px var(--leaf); }
+.privacy-provider:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; }
+.privacy-provider i { display: grid; place-items: center; background: var(--leaf-soft);
+  color: var(--leaf-deep); width: 43px; height: 43px; border-radius: 16px; flex: none; }
+.privacy-provider.map i { background: var(--ic-clips-bg); color: var(--ic-clips-fg); }
+.privacy-provider.mock i { background: var(--ic-care-bg); color: var(--ic-care-fg); }
+.privacy-provider svg { width: 24px; height: 24px; }
+.privacy-provider small, .privacy-line small, .privacy-count small { display: block; font-size: 12.5px;
+  line-height: 1.52; margin-top: 4px; color: var(--ink-2); }
+.provider-mark { position: absolute; right: 13px; top: 16px; width: 16px; height: 16px;
+  border-radius: 50%; border: 1.5px solid var(--input-hover-line); background: var(--field); }
+.privacy-provider input:checked ~ .provider-mark { border: 5px solid var(--leaf); }
+.privacy-columns { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1fr); gap: 18px; }
+.privacy-line, .privacy-check { display: flex; align-items: center; gap: 14px; cursor: pointer; }
+.privacy-line { padding: 14px 0; }
+.privacy-line + .privacy-line { border-top: 1px solid var(--line); }
+.privacy-line input, .privacy-check input, .approval-card input { appearance: auto; margin: 0;
+  padding: 0; width: 19px; height: 19px; flex: none; accent-color: var(--brand); cursor: pointer; }
+.privacy-line b { font-size: 14.5px; }
+.privacy-line:has(input:disabled) { cursor: default; }
+.privacy-line input.privacy-switch { appearance: none; position: relative; width: 46px; height: 26px;
+  border: none; border-radius: 16px; background: var(--input-hover-line); }
+.privacy-switch::after { content: ""; position: absolute; top: 3px; left: 3px; height: 20px;
+  width: 20px; border-radius: 50%; background: white; box-shadow: 0 1px 4px #40260926; transition: transform .16s; }
+.privacy-line input.privacy-switch:checked { background: var(--brand); }
+.privacy-switch:checked::after { transform: translateX(20px); }
+.privacy-switch:disabled { opacity: .5; cursor: default; }
+.privacy-line.switch-row { justify-content: space-between; padding-bottom: 0; }
+.privacy-blocked { border-radius: 12px; padding: 9px 13px; font-size: 13px;
+  background: var(--paper-2); color: var(--ink-2); }
+.privacy-check { font-size: 13px; gap: 8px; color: var(--ink-2); margin-top: 12px; }
+.privacy-label { display: block; font-size: 14px; font-weight: 600; margin: 15px 0 7px; }
+.privacy-input { display: block; width: 100%; min-width: 0; padding: 10px 12px; font-size: 14px;
+  border-radius: 13px; background: var(--field); color: var(--ink); border: 1px solid var(--input-line); }
+.key-line { display: flex; align-items: stretch; gap: 9px; }
+.key-line .btn { flex: none; }
+#keyClear { margin-top: 8px; }
+.privacy-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 18px; }
+.privacy-detail { font-size: 13px; color: var(--ink-2); margin-top: 16px; border-top: 1px dashed var(--line);
+  padding-top: 15px; overflow-wrap: anywhere; }
+.privacy-detail summary, .approval-card summary { font-weight: 600; color: var(--leaf); cursor: pointer; }
+.privacy-detail p { font-size: 13px; margin-top: 7px; }
+.privacy-note p { margin-bottom: 10px; font-size: 13.5px; }
+.privacy-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); text-align: center;
+  background: var(--paper-2); border-radius: 16px; padding: 14px 0; }
+.privacy-metrics div + div { border-left: 1px dashed var(--line); }
+.privacy-metrics b { display: block; font-size: clamp(16px, 1.45vw, 21px); font-variant-numeric: tabular-nums;
+  color: var(--leaf-deep); overflow-wrap: anywhere; }
+.privacy-metrics span { font-size: 12px; color: var(--ink-2); }
+.privacy-count { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
+  gap: 0 10px; line-height: 1.6; font-size: 12px; color: var(--ink-2); border-bottom: 1px dashed var(--line);
+  padding: 12px 0; }
+.privacy-count b { color: var(--ink); font-size: 13px; }
+.privacy-count small { flex: 0 0 100%; margin-top: 1px; font-size: 12px; }
+.privacy-task { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: 8px; margin-top: 12px; font-size: 13px; }
+#mapFeedback:not(:empty) { color: var(--leaf-deep); font-weight: 600; overflow-wrap: anywhere; }
+#modelInfo { overflow-wrap: anywhere; }
+.privacy-home[aria-busy="true"] .privacy-line { cursor: progress; }
+html[data-theme="night"] .privacy-bear { filter: brightness(.9) saturate(.9); }
+@media (max-width: 1170px) {
+  .privacy-provider { gap: 9px; padding: 14px 27px 14px 11px; }
+  .privacy-provider i { height: 35px; width: 35px; border-radius: 12px; }
+  .privacy-provider svg { width: 20px; height: 20px; }
+  .provider-mark { top: 12px; right: 9px; }
+}
+@media (max-width: 1010px) {
+  .privacy-columns { grid-template-columns: 1fr; }
+  .privacy-providers { gap: 8px; }
+}
+@media (max-width: 705px) {
+  .privacy-providers { flex-direction: column; }
+  .privacy-provider { flex: 1 1 auto; }
+  .provider-mark { top: calc(50% - 8px); right: 15px; }
+  .privacy-lead { padding: 0 16px 16px; }
+  .privacy-intro { min-height: 0; padding: 19px 0; }
+  .privacy-intro h2 { font-size: 19px; }
+  .privacy-bear { width: 124px; margin-right: 0; }
+  .privacy-provider small { margin-top: 1px; }
+  .privacy-lead::after { right: -265px; }
+}
+@media (max-width: 480px) {
+  .privacy-home, .privacy-stack, .privacy-columns { gap: 12px; }
+  .privacy-bear { position: absolute; width: 90px; right: -6px; top: 8px; }
+  .privacy-status-line { padding-right: 78px; gap: 4px; }
+  .privacy-demo { font-size: 11px; line-height: 1.5; }
+  .privacy-home p { font-size: 13px; }
+  .privacy-actions { gap: 8px; }
+  .privacy-intro h2 { margin-top: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .privacy-switch::after, .privacy-provider { transition: none; }
+}

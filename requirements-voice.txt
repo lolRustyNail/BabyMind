@@ -1,0 +1,6 @@
+-r requirements-test.txt
+voxcpm==2.0.3
+torch==2.11.0
+torchaudio==2.11.0
+safetensors==0.8.0
+transformers==5.27.1

@@ -1,0 +1,4 @@
+-r requirements.txt
+numpy==2.3.5
+scipy==1.18.1
+opencv-python==4.14.0.94

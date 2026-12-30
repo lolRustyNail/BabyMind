@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BabyMind · 松果看护</title>
+<style>
+:root{--ink:#173e36;--muted:#4f6b62;--accent:#086853;--edge:#dbe6df;--mint:#e1f3e9;--paper:#fffefa}
+*{box-sizing:border-box}
+html{scroll-padding-top:82px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.85 "Segoe UI","Microsoft YaHei",sans-serif}
+main,nav,footer{width:min(1120px,90%);margin:auto}
+a{color:var(--accent);text-underline-offset:4px}
+a:hover{color:#a54c21}
+header{position:sticky;top:0;z-index:2;background:var(--paper);border-bottom:1px solid var(--edge)}
+nav,.logo,.actions,.navlinks,.tabs{display:flex;align-items:center;gap:22px}
+nav{height:70px;justify-content:space-between}
+nav a,.actions a{text-decoration:none;font-weight:600;font-size:14px}
+.logo{font-size:23px;letter-spacing:-.7px;gap:10px;color:var(--ink)}
+.hero{display:grid;grid-template-columns: .86fr 1.36fr;gap:4%;align-items:center;margin:52px 0 30px}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(38px,4.6vw,65px);line-height:1.16;letter-spacing:-.04em;margin:18px 0 20px}
+.eyebrow,small,figcaption{font-size:13px;color:var(--muted)}
+.eyebrow{display:inline-block;background:var(--mint);padding:3px 13px;border-radius:24px;font-weight:600;color:var(--accent)}
+.lead{font-size:18px;max-width:21em;color:var(--muted)}
+.actions{margin:28px 0 14px;flex-wrap:wrap;gap:12px}
+.actions a{padding:10px 18px;border-radius:12px;border:1px solid #bbd1c6}
+.actions .primary{background:var(--accent);color:white;border-color:var(--accent)}
+.actions .primary:hover{background:var(--ink)}
+img{width:100%;height:auto;display:block}
+.hero img{border-radius:25px;background:#a2cbcb}
+figcaption{text-align:center;margin-top:9px}
+section{padding:38px 0;border-top:1px solid var(--edge)}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.4;letter-spacing:-.025em;margin:0 0 20px}
+h3{font-size:20px;margin:20px 0 8px}
+.tabs{gap:6px;background:#edf3ed;border-radius:14px;padding:5px;width:fit-content}
+button{font:inherit;font-weight:600;font-size:15px;color:var(--muted);background:none;border:none;cursor:pointer;padding:7px 22px;border-radius:10px}
+button[aria-pressed=true]{background:white;color:var(--accent);box-shadow:0 1px 6px #173e361a}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px;flex-wrap:wrap}
+.sectionhead h2{margin:0}
+.shot{display:grid;grid-template-columns:1.6fr 1fr;align-items:center;gap:4%}
+.shot[hidden]{display:none}
+.shot img{border:1px solid var(--edge);border-radius:15px}
+.shot h3{margin:0 0 12px;font-size:23px}
+.shot p,.shot li{font-size:15px;color:var(--muted)}
+p+p,li+li{margin-top:.7em}
+ul,ol{padding-left:1.5em}
+#demo{background:#f0f6ef;padding:30px 4%;border:0;border-radius:20px;margin-bottom:38px}
+blockquote{margin:22px 0 0;padding:16px 22px;background:#fff4df;border-left:4px solid #dc9636;border-radius:0 10px 10px 0}
+details{border-top:1px solid var(--edge);padding:17px 0;overflow-wrap:anywhere}
+summary{cursor:pointer;font-weight:bold;font-size:18px}
+details[open]>summary{margin-bottom:18px}
+code,pre{font:14px/1.65 Consolas,monospace}
+code{background:var(--mint);padding:3px 6px;border-radius:5px}
+pre{padding:18px;background:#163832;color:#edf9ed;overflow:auto;border-radius:12px}
+pre code{background:none;padding:0}
+table{display:block;overflow:auto;border-collapse:collapse;margin:16px 0}
+td,th{border:1px solid var(--edge);padding:9px 14px;text-align:left}
+th{background:var(--mint)}
+footer{border-top:1px solid var(--edge);padding:20px 0 50px;display:flex;justify-content:space-between}
+@media(max-width:850px){.hero,.shot{grid-template-columns:1fr;gap:22px}.hero{margin:28px 0}.lead{max-width:none}.navlinks{gap:14px}.navlinks a:nth-child(3){display:none}.shot h3{font-size:20px}.hero img{border-radius:16px}section{padding:28px 0}button{padding:7px 15px;font-size:14px}}
+@media(max-width:520px){.logo{font-size:19px;gap:6px}.navlinks a{font-size:13px}.navlinks a:last-child{display:none}nav{height:60px}.lead{font-size:16px}body{font-size:15px}small,figcaption{font-size:12px}.actions{margin:18px 0 8px}#demo{padding:22px 5%}}
+#story{background:#142e42;color:#f8f4e9;border-radius:24px;padding:4%;margin-bottom:28px;font-size:15px}
+.bed{display:grid;grid-template-columns:1fr 1.12fr;gap:4%;align-items:center;margin-bottom:20px}
+.bed h2{font-size:clamp(22px,2.35vw,30px);margin:10px 0 14px}
+.bed img{border-radius:15px}
+.bed figcaption,#story>p{color:#c1d9df}
+.tag,.bed strong,.bed li::marker,#story blockquote strong{color:#ffd78f;font-weight:600}
+#story blockquote{background:#213f53;border-color:#e8bd74;font-size:14px;margin-top:16px}
+@media(max-width:900px){.bed{grid-template-columns:1fr;gap:12px}#story{padding:24px 5%}.navlinks a:nth-child(4){display:none}}
+@media(max-width:600px){.navlinks a:nth-child(2){display:none}.navlinks a:nth-child(3){display:inline}.navlinks a:last-child{display:none}}
+.motto{font-weight:700;font-size:clamp(22px,2.1vw,29px);color:var(--accent);margin:0 0 10px}.motto+.lead{margin:0}
+.screening{display:grid;grid-template-columns:1.9fr 1fr;gap:4%;align-items:center}
+.cinema video{display:block;width:100%;aspect-ratio:16/9;background:#102c27;border-radius:18px}
+.guide h2{margin:10px 0;font-size:clamp(22px,2vw,28px)}
+.guide p,.guide a{font-size:14px}.guide p{color:var(--muted)}
+.chapters{margin:12px 0}.chapters button{display:block;width:100%;text-align:left;border-radius:0;padding:7px 3px;border-top:1px solid var(--edge);font-size:14px;color:var(--ink)}
+.chapters button:hover,.chapters button.current{background:var(--mint)}.chapters time{color:var(--accent);margin-right:16px;font-variant-numeric:tabular-nums}
+@media(max-width:850px){.screening{display:block}.guide{margin-top:18px}.actions a{padding:9px 14px}}
+</style></head>
+<body id="top"><header><nav><a class="logo" href="#top"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="13" fill="#126451"/><g fill="#ffdfab"><circle cx="10" cy="12" r="5"/><circle cx="30" cy="12" r="5"/><ellipse cx="20" cy="21" rx="14" ry="12"/></g><path d="M11 20q3 4 6 0m6 0q3 4 6 0" fill="none" stroke="#633e28" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="20" cy="25" rx="2.4" ry="1.7" fill="#633e28"/></svg>BabyMind</a>
+<div class="navlinks"><a href="#story">睡前故事</a><a href="#features">功能</a><a href="#demo">体验</a><a href="#model">本地推理</a><a href="#deployment">部署指南</a></div></nav></header>
+<main><div class="hero"><div><span class="eyebrow">松果 CAM 0.3.12　·　Windows 0.12.3</span>
+<h1>松果看护</h1><p class="motto">少翻录像，多陪一会儿。</p><p class="lead">松果 CAM 在本地记录宝宝的活动，电脑端用 MiniCPM-V 帮你找回记得的那一幕。</p>
+<div class="actions"><a class="primary" href="#film" id="watch">▶　观看 90 秒宣传片</a><a href="#demo">体验演示</a></div>
+<small>Windows 演示无需开发板、AI 模型或云端密钥</small></div>
+<figure><img src="docs/cam-demo.gif" width="960" height="540" alt="看护、活动记录与夜间模式"><figcaption>机身为三维渲染，屏幕由应用绘制　·　<a href="docs/cam.png">静态图</a></figcaption></figure></div>
+<section id="film"><div class="screening">
+<div class="cinema"><video controls playsinline preload="none" poster="docs/promo-cover.jpg" src="docs/BabyMind-90s.mp4" aria-label="BabyMind 项目宣传片，纯音乐版"></video></div>
+<div class="guide"><span class="eyebrow">项目短片　·　01:30</span>
+<h2>找回伸手的那一刻</h2><p>四段相似的录像，只记得一个黄色圆环。看 BabyMind 怎么找到宝宝伸手拿摇铃的那一帧。</p>
+<div class="chapters">
+<button data-second="12"><time>00:12</time>相机怎样记录动作</button>
+<button data-second="27.8"><time>00:28</time>输入「黄色圆环」找录像</button>
+<button data-second="48.25"><time>00:48</time>找不到时会怎样</button>
+<button data-second="64.8"><time>01:05</time>查看仿真测试结果</button>
+</div><a href="docs/BabyMind-90s.mp4" download>下载影片 · MP4</a></div></div>
+<figcaption>纯音乐版 · 采用 Blender 仿真和早期界面，Tab5 与手机协作为规划演示。</figcaption></section>
+<section id="story"><div class="bed"><div><span class="tag">睡前故事　/　VoxCPM2</span><h2>用家长的声音讲睡前故事</h2><p>今晚讲《小熊找月亮》，明晚换成孩子想听的小火车。家长可以自己写故事，也可以选用内置故事，或让已配置的文字模型按主题生成初稿。</p>
+<ol>
+<li><strong>准备故事</strong>　在电脑端打开「睡前故事」，选好正文，读一遍并修改不合适的内容。</li>
+<li><strong>选择声音</strong>　切换到「家长声音克隆」，点击「上传 WAV 录音」。建议在安静的环境中录制 5–15 秒自然说话声，只使用本人或已获明确授权的声音。</li>
+<li><strong>先听再播</strong>　配置本机 VoxCPM2 后，点击「合成并试听」。确认内容和音量，再点「发送到相机播放」。播放时可随时点「停止」。</li>
+</ol>
+</div><figure><a href="docs/pc-story.png"><img src="docs/pc-story.png" alt="家长声音克隆与睡前故事操作界面"></a><figcaption>「家长声音克隆」演示界面 · 点击查看原图</figcaption></figure></div><p>参考录音只保存在这台电脑上，可在页面删除。发送给松果 CAM 的是故事音频。也可以选择「声音设计」描述想要的音色，或直接播放一段 3 分钟以内的 WAV 故事录音。</p>
+<blockquote>
+<p><strong>演示说明</strong>　截图来自基础演示环境。另在<a href="#voice">语音环境</a>使用真实 VoxCPM2 生成虚构参考音并复刻朗读，输出通过相机 WAV 格式校验。未用家庭录音，未评估音色相似度，未在实机播放。录好的故事无需模型即可试听。</p>
+</blockquote>
+</section><section id="features"><div class="sectionhead"><h2>在电脑上回看一天</h2><div class="tabs" role="group" aria-label="切换演示截图"><button aria-pressed="true" aria-controls="shot0">看护台</button><button aria-pressed="false" aria-controls="shot1">事件中心</button><button aria-pressed="false" aria-controls="shot2">成长日记</button></div></div><article class="shot" id="shot0"><a href="docs/pc-motion.webp"><img src="docs/pc-motion.webp" width="1360" height="860" alt="看护台里的宝宝依次抬手、双手靠近脸、屈膝，再自然舒展"></a><div><h3>先看动作，需要时再看实景</h3><p><em>上位机的 3D 模型由模拟姿态点驱动，右侧数据仅作界面示例。<a href="docs/pc-nursery.png">查看静态图</a></em></p>
+<p>松果 CAM 在设备上跟踪姿态，记录扭头、挥手、踢腿等活动。电脑端用姿态点绘制 3D 动作，也能切换到实时画面。看不清或跟踪中断时，请直接核对实景。</p>
+<ul>
+<li><strong>设备触屏</strong>　取景、调整看护范围、查看今日动态，夜间可切换深色界面。</li>
+<li><strong>声音与提醒</strong>　分别开启听音、哭声提示和事件录像。电脑端可按住说话、播放安抚声，或查看本次会话的提醒。</li>
+</ul>
+</div></article><article class="shot" id="shot1"><a href="docs/pc-events.png"><img src="docs/pc-events.png" width="1360" height="860" alt="事件中心，左侧是录像片段，右侧可按时间回看关键帧"></a><div><h3>找到想回看的几秒钟</h3><p>开启事件录像后，可按时间选择片段，沿时间轴逐帧查看。配置本地模型后，还可以输入画面里的物品，例如“黄色圆环”，查找相关片段。选中录像后，让 MiniCPM-V 描述画面，再对照原片确认。</p>
+</div></article><article class="shot" id="shot2"><a href="docs/pc-diary.png"><img src="docs/pc-diary.png" width="1360" height="860" alt="成长日记，按天查看照护摘要、活动统计与时间线"></a><div><h3>把一天的记录放在一起</h3><ul>
+<li><strong>记录与趋势</strong>　补录喂养、睡眠、排便、体温、生长和用药，按天对照变化。</li>
+<li><strong>日报与问答</strong>　查看当日活动与录像摘要，向相机上的事件记录提问。</li>
+<li><strong>导出</strong>　保存 Markdown 日记、照护与事件 CSV、录像抽帧 ZIP 或看护摘要 PDF。生成 PDF 需要电脑上有兼容的浏览器。</li>
+</ul>
+</div></article><figcaption>上位机使用模拟记录和 Blender 仿真片段 · 点击画面查看大图</figcaption></section>
+<section id="demo"><h2>快速体验</h2><p><strong>Windows 原生版</strong>　运行 <code>BuildWindows.cmd</code> 即可从源码构建带 WebView2 窗口的 x64 便携包和安装向导。启动器、窗口宿主、应用清单与安装器源码均在 <a href="#source">windows</a> 目录。见<a href="#windows">环境、离线构建和回退测试</a>。</p>
+<p><strong>手边没有开发板也能试用。</strong> 在 Windows 上安装 Python 3.12，解压完整项目，在项目根目录依次双击以下两个文件。</p>
+<ol>
+<li><code>SetupHost.cmd</code> 创建独立环境并安装 Pillow，首次运行需要联网。</li>
+<li><code>HostDemo.cmd</code> 打开演示版。先看「看护台」里的动作，再去「事件中心」选一段录像，最后看「成长日记」如何汇总一天的记录。</li>
+</ol>
+<p>演示使用合成数据，无需模型或密钥。默认的演示问答不会运行真实模型。想验证模型输出，请看<a href="#model">本地推理</a>。</p>
+<p><strong>已有松果 CAM？</strong> 按<a href="#deployment">首次安装指南</a>检查设备、安装应用并扫码配对，然后运行 <code>Host.cmd</code>。</p>
+</section><section><h2>模型与隐私</h2><ul>
+<li><strong>松果 CAM</strong>　随包提供<a href="#pose-model">自训姿态模型</a>和<a href="#cry-model">哭声分类参数</a>。也可选用兼容的板载姿态模型。哭声提示需要在触屏上单独开启。</li>
+<li><strong>电脑本机</strong>　MiniCPM-V 负责画面检索和关键帧解读，需要另行安装。睡前故事可先用离线文字模板，合成语音需要额外的 VoxCPM2 环境。</li>
+<li><strong>可选云端</strong>　在「AI 与隐私」配置 MAP 密钥并授权后，可手动发起云端解读。原片保存在相机上，云端会收到选中的画面和提示词，画面里可能包含人脸和家庭物品。</li>
+</ul>
+<blockquote>
+<p>活动、声音和模型描述仅供回看，不能判断呼吸、健康或安全状况，也不能替代成人看护。请勿在公开反馈中上传家庭影像、配对码或密钥。</p>
+</blockquote>
+</section><section><h2>部署与开发</h2><details id="deployment"><summary>从零部署与故障恢复</summary><p>适用于已运行 MaixPy 系统、可管理的松果 CAM（MaixCAM2 / AX630C）与 Windows 电脑。无需原开发目录、历史数据库、预配令牌或训练环境。这里安装的是应用，系统固件、驱动和网络接入请先按开发板提供方的说明准备。</p>
+<h2>1. 电脑端</h2>
+<ol>
+<li>安装 Windows x64 Python 3.12（包含 pip、venv 和启动器），确认有微软雅黑、浏览器和 Windows OpenSSH 客户端。把整个源码包解压到可写目录。以下 PowerShell 命令均在仓库根目录运行。</li>
+<li>执行下面的命令，安装脚本只在当前目录创建 .venv，并从 requirements.txt 安装 Pillow。离线环境可先在同架构电脑用 py -3.12 -m pip download -r requirements.txt -d wheels 准备依赖，复制 wheels 后设置 $env:PIP_NO_INDEX=&quot;1&quot; 和 $env:PIP_FIND_LINKS=&quot;$PWD\wheels&quot;。</li>
+<li>看到 0.12.3 后先验证合成演示。演示和连接相机都不要求 MiniCPM 权重。体验结束关闭演示窗口。</li>
+</ol>
+<pre><code class="language-powershell">.\SetupHost.cmd
+.\HostDemo.cmd
+</code></pre>
+<h2>2. 板端前提与连接</h2>
+<ul>
+<li>设备和电脑连接同一可信局域网，避免访客网络隔离。同步两端时间，建议路由器为设备保留地址。仅在内网使用，不要向公网开放 SSH 或 TCP 8843。</li>
+<li>首次安装需要设备开放授权的 root SSH 管理和密钥登录。按设备管理界面提供的方式启用 SSH，将电脑的 OpenSSH <strong>公钥</strong>登记到设备。缺少密钥时可用 ssh-keygen -t ed25519 创建新密钥，已有密钥不要覆盖。有口令的密钥需先加载到 ssh-agent。</li>
+<li>设备需有 Python 3.9+、MaixPy 的 nn.YOLO11、触屏、音频和相机模块、Pillow 9.1+、SQLite、SSL、OpenSSL 命令行和系统中文字体 /maixapp/share/font/SourceHanSansCN-Regular.otf。应用目录 /maixapp/apps 和 /root 需可写且各有超过 150 MiB 可用。缺失系统组件时先恢复兼容的板厂运行环境。</li>
+<li>退出占用摄像头和 NPU 的应用。默认模型需要 AI ISP 开启、虚拟 NPU 模式。使用其他模式时见下方板载模型方案。</li>
+</ul>
+<p>将示例地址换成设备 Wi-Fi 页面显示的 IPv4。第一次 SSH 连接时通过可信的设备控制台或管理员核对主机指纹后再接受。第二条 SSH 命令必须无需输入密码成功。</p>
+<pre><code class="language-powershell">$cam = &quot;192.168.1.23&quot;
+ssh &quot;root@$cam&quot; &quot;hostname&quot;
+ssh -o BatchMode=yes -o StrictHostKeyChecking=yes &quot;root@$cam&quot; &quot;python3 -V&quot;
+$py = &quot;.\.venv\Scripts\python.exe&quot;
+&amp; $py setup_cam.py check $cam
+</code></pre>
+<p>check 检查系统和安装冲突，不创建应用。已出现 babymind 注册项、应用目录或 /root/babymind-b-1218 时会拒绝覆盖。已有设备请先备份并使用对应版本的升级流程，不要清空数据重试。</p>
+<h2>3. 首次安装，二选一</h2>
+<p><strong>默认使用自训模型</strong>。这一步自动打包、对照源码检查应用清单、校验权重、通过 SSH 发送应用和两个模型文件，在设备上实际加载模型后才注册。</p>
+<pre><code class="language-powershell">&amp; $py setup_cam.py install $cam
+</code></pre>
+<p><strong>使用板载模型</strong>时，改用下面两条命令。要求 /root/models/yolo11n_pose.mud 及对应权重存在，输入为 640×480。此选项不会传输自训权重。安装完成后不再执行另一种安装。</p>
+<pre><code class="language-powershell">&amp; $py setup_cam.py check $cam --stock
+&amp; $py setup_cam.py install $cam --stock
+</code></pre>
+<p>安装器在板端生成随机令牌、独立 TLS 私钥和含初始局域网 IP 的自签证书（825 天）。请在证书到期前安排维护并重新配对。密钥留在设备，安装器不修改开机自启、不自动重启。正常安装后的路径如下。</p>
+<table>
+<thead>
+<tr>
+<th>路径</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>/maixapp/apps/babymind</td>
+<td>应用与触屏资源</td>
+</tr>
+<tr>
+<td>/root/babymind-b-1218/640</td>
+<td>默认方案的 b.mud、b.axmodel</td>
+</tr>
+<tr>
+<td>/root/babymind-b-1218/monitor</td>
+<td>凭据、运行状态、照护记录与录像。板载方案有 use-stock 标记</td>
+</tr>
+<tr>
+<td>/root/babymind-b-1218/app.info.before</td>
+<td>安装前的应用注册表备份</td>
+</tr>
+</tbody>
+</table>
+<h2>4. 启动与验收</h2>
+<ol>
+<li>返回设备桌面，打开「宝宝看护」。若图标未刷新，先安全退出其他任务并手动重启。等待画面稳定后执行下面的命令。</li>
+<li>verify 在板内读取令牌，经 TLS 校验证书并访问 /health。应打印 CAM 版本和大于零的 FPS。这里仅验证板端服务，跨设备连接还需完成扫码。</li>
+<li>触屏设置打开一次性配对码，在电脑连接引导中扫码或选取二维码图片。90 秒过期可重新生成。配对由 Windows 当前账户保护，勿分享二维码；如使用了图片，配对后及时清理。</li>
+<li>在电脑上确认实时画面随设备变化。添加一条测试照护记录并刷新确认。需要录像时在触屏单独授权，用获准拍摄的非敏感测试场景检查事件和回放。哭声提示和听音需要独立授权。最后关闭测试权限，必要时再从触屏开启自启。</li>
+</ol>
+<pre><code class="language-powershell">&amp; $py setup_cam.py verify $cam
+.\Host.cmd
+</code></pre>
+<h2>5. 排查和恢复</h2>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>处理方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ssh 失败</td>
+<td>核对 IP、密钥、Windows ssh-agent 与设备 SSH 权限。指纹变化时先确认设备身份，不要关闭主机校验</td>
+</tr>
+<tr>
+<td>模型加载失败</td>
+<td>检查 AI ISP、虚拟 NPU 和剩余内存。确认安装未完成后可以改用 --stock</td>
+</tr>
+<tr>
+<td>无法连接或 FPS 为零</td>
+<td>等待 10 秒后重试，确认设备的 wlan0 地址、网络隔离、时间、摄像头占用与 8843 端口</td>
+</tr>
+<tr>
+<td>安装被中断</td>
+<td>先检查实际目录和 app.info。若已注册，先尝试启动和 verify。若仅有残留，退出应用，备份后将新增目录移到私有备份位置再重试</td>
+</tr>
+<tr>
+<td>需要撤销首次安装</td>
+<td>关闭自启、退出应用，先备份设备数据。只移出 babymind 应用目录和专属数据目录，并从 app.info 移除对应区段。若有其他应用变化，切勿整份覆盖注册表</td>
+</tr>
+</tbody>
+</table>
+<p>常规错误会在写入注册表前回滚。突然断电和外部同时修改不在保证范围内。打包产生的 outputs/camera/babymind.zip 仅含应用，单独拷贝无法代替首次安装。源码版不提供签名升级服务。</p>
+<h2>6. 本地复查</h2>
+<p>下面的部署测试使用临时目录、OpenSSL 和本机 HTTPS，不连接开发板。Windows 可安装 Git for Windows 或把 openssl 加入 PATH。测试覆盖两个模型分支、坐标映射、凭据、拒绝覆盖、损坏文件、注册失败回滚和健康检查；MaixPy 模型加载由测试替身代替，仍需真机验收。</p>
+<pre><code class="language-powershell">&amp; $py pineacam_app/babymind/package_cam.py
+&amp; $py -X utf8 -m unittest test_deploy test_host_app
+</code></pre>
+</details><details id="windows"><summary>Windows 原生版构建</summary><h2>从源码生成安装器</h2>
+<p>在 Windows x64 上准备 Python 3.12 x64（含 pip）、系统 .NET Framework 4.x 编译器和 WebView2 Evergreen Runtime。编译器路径为 %SystemRoot%\Microsoft.NET\Framework64\v4.0.30319\csc.exe。使用普通用户可写的解压目录，在项目根目录运行：</p>
+<pre><code class="language-powershell">.\BuildWindows.cmd
+</code></pre>
+<p>首次运行需要联网。SetupHost.cmd 先安装电脑端基础依赖。build_host_release.py --native 编译两个启动入口、WebView2 窗口与安装向导。构建器验证上游组件摘要、清单和演示接口后才生成安装器。只运行 build_host_release.py 而不加 --native 或 --webview2-package 时，生成的是浏览器后备版。</p>
+<table>
+<thead>
+<tr>
+<th>输出位置 outputs/release/</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BabyMind-PC-0.12.3.zip</td>
+<td>解压运行 BabyMind.exe 或 BabyMindDemo.exe</td>
+</tr>
+<tr>
+<td>BabyMind-Setup-0.12.3.exe</td>
+<td>按当前用户安装，保留旧版本以供回退</td>
+</tr>
+<tr>
+<td>同名 .sha256</td>
+<td>使用 Get-FileHash -Algorithm SHA256 核对</td>
+</tr>
+<tr>
+<td>BabyMind-PC-0.12.3.release.json</td>
+<td>本地构建验证日志，含工作路径，不宜直接上传</td>
+</tr>
+</tbody>
+</table>
+<h3>离线构建</h3>
+<p>预装 requirements.txt，准备以下文件。摘要固定在 build_host_release.py 中。两个下载均来自官方源。可放入 outputs/release/_cache 后运行下面的命令。</p>
+<ul>
+<li><a href="https://www.python.org/ftp/python/3.12.7/python-3.12.7-embed-amd64.zip">CPython 3.12.7 x64 嵌入式包</a></li>
+<li><a href="https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.3650.58/microsoft.web.webview2.1.0.3650.58.nupkg">WebView2 SDK 1.0.3650.58</a></li>
+</ul>
+<pre><code class="language-powershell">$py = &quot;.\.venv\Scripts\python.exe&quot;
+&amp; $py -X utf8 build_host_release.py --native
+</code></pre>
+<p>也可用 --runtime-zip 和 --webview2-package 分别指定已下载文件。若校验失败，请重新获取匹配的包，不要改写摘要。编译产物未进行 Authenticode 签名，未提供生产签名密钥。分发时请附同版本源码、构建脚本、许可证和第三方声明。运行时参考<a href="docs/%E4%B8%8A%E4%BD%8D%E6%9C%BA%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E.md">上位机使用说明</a>。</p>
+<h2>本地验收</h2>
+<p>先构建，再在干净的工作目录运行。这里使用模拟数据和本机回环网络。原生窗口测试会打开专属测试窗口，不采集真实麦克风声音。重复运行请换一个新的 --work-dir。</p>
+<pre><code class="language-powershell">$py = &quot;.\.venv\Scripts\python.exe&quot;
+$pkg = &quot;outputs/release/BabyMind-PC-0.12.3.zip&quot;
+Expand-Archive $pkg outputs/qa-app
+$exe = &quot;outputs/qa-app/BabyMind-PC-0.12.3/native-window/BabyMindWindow.exe&quot;
+&amp; $py -X utf8 -m validation.native_window --host $exe --work-dir outputs/qa-window
+&amp; $py -X utf8 -m validation.native_focus --host $exe --work-dir outputs/qa-focus
+</code></pre>
+<p>如已有可用的旧版 ZIP 和同名 .sha256，可在临时目录验证安装、升级、回退、损坏文件及不安全归档拒绝。旧版不是源码包的一部分。</p>
+<pre><code class="language-powershell">&amp; $py -X utf8 -m validation.setup_test --previous 0.12.2 --previous-zip &quot;旧版目录/BabyMind-PC-0.12.2.zip&quot;
+</code></pre>
+<p>编译源码包括 windows/Launcher.cs、NativeHost.cs、NativeHost.manifest 和 Setup.cs。安装器测试入口为 validation/SetupTest.cs。可选的 validation/native_chrome_layout.cjs 需 Node.js、Playwright 和 Chrome，从标准输入接收本机演示 URL，勿将 URL 写入共享日志。</p>
+<h2>功能范围</h2>
+<p>Windows 基础发行包内含 Python 与 Pillow。MiniCPM-V 可按项目说明另配到 app/models/vision。VoxCPM2 的 CUDA 依赖需要源码环境，详见<a href="#voice">语音配置</a>。CAM 另按<a href="#deployment">设备部署指南</a>安装。</p>
+</details><details id="voice"><summary>家长声音复刻配置</summary><p>已录制的故事 WAV（最长 3 分钟）可以直接试听，无需安装语音模型。以下设置用于源码版的「家长声音克隆」和「声音设计」。仅使用自己的声音或明确获授权的录音，首次上手可完全使用合成参考音。</p>
+<h2>Windows x64 与 NVIDIA 显卡</h2>
+<p>已测试组合为 Python 3.12、RTX 4070 Ti、PyTorch 与 torchaudio 2.11.0+cu128、VoxCPM 2.0.3。以下示例使用独立 .voice 环境，不改变便携版或普通演示环境。预留模型约 5 GB 及依赖所需的额外空间。确认驱动支持 CUDA 12.8。基础上位机不需要这些组件。</p>
+<pre><code class="language-powershell">py -3.12 -m venv .voice
+$py = &quot;.\.voice\Scripts\python.exe&quot;
+&amp; $py -m pip install torch==2.11.0 torchaudio==2.11.0 --index-url https://download.pytorch.org/whl/cu128
+&amp; $py -m pip install -r requirements-voice.txt
+&amp; $py -m pip check
+&amp; $py -c &quot;from huggingface_hub import snapshot_download; snapshot_download('openbmb/VoxCPM2', revision='7936080b41163874f38610f46f438e2c0757f9fd', local_dir='models/VoxCPM2')&quot;
+</code></pre>
+<p>仅从<a href="https://huggingface.co/openbmb/VoxCPM2">官方仓库</a>取得模型。不要使用陌生来源的权重。上面命令只需在准备环境时执行。以下命令在同一 PowerShell 会话运行，每次重新打开终端需重新设置变量。</p>
+<pre><code class="language-powershell">$py = &quot;.\.voice\Scripts\python.exe&quot;
+$env:BABYMIND_VOX_MODEL = (Resolve-Path models/VoxCPM2).Path
+$env:BABYMIND_VOX_STREAM = &quot;1&quot;
+$env:HF_HUB_OFFLINE = &quot;1&quot;
+&amp; $py -X utf8 -m validation.voice_local
+&amp; $py -X utf8 -m host_app --window
+</code></pre>
+<p>最后一行连接已配对的相机。如只想体验界面，改为 -m host_app --demo --window。默认 Host.cmd 使用 .venv，不会自动切换到 .voice。仅当当前账户已经配置了模型和依赖时，才使用其他入口。</p>
+<h2>语音验证</h2>
+<ul>
+<li>validation.voice_local 先设计一种虚构声音，使用第一段合成音作为第二段的参考，以不同文字测试免转写声音复刻。脚本不用家庭录音，也不连接相机。</li>
+<li>两次输出均需通过相机端 parse_wav 检查，格式为单声道、16 kHz、16 位 PCM。脚本验证非空、时长和临时录音清理，不对音色相似度或朗读内容打分。</li>
+<li>正式使用时选择「家长声音克隆」，建议录制 5–15 秒清晰、安静的 WAV。参考音允许 1–60 秒，最多 10 MB。故事文字和语气可修改。先在电脑试听，再按需发给相机。参考录音保存在电脑当前用户配置目录，可在界面删除。发送给相机的是合成结果。</li>
+<li>本机合成与故事正文的生成方式分开选择。选择云端生成正文时，按授权发送文字。请勿在公开反馈中上传参考音。</li>
+</ul>
+<h2>运行说明</h2>
+<p>分批加载路径针对 VoxCPM 2.0.3、BF16 权重及支持 BF16 的 CUDA 显卡。通过 safetensors 的 pread 后端逐张量读取，降低 Windows 提交内存峰值。它依赖已固定的库内部接口，更新版本时须重新验证。若不满足上述硬件条件，可取消 BABYMIND_VOX_STREAM 使用上游加载器；该路径在低可用虚拟内存环境可能失败。缺少本地权重时请先确认目录内有 config.json、model.safetensors、audiovae.pth 和分词器文件。</p>
+<p>程序通过 reference_wav_path 指定不附带转写的参考音，使用模型报告的真实输出采样率重采样。详见 <a href="https://github.com/OpenBMB/VoxCPM">OpenBMB 示例</a>。设备实际播放、麦克风和音色相似度需另外验收。</p>
+</details><details id="model"><summary>本地推理</summary><p>从 <a href="https://huggingface.co/openbmb/MiniCPM-V-4.7-1B-gguf">OpenBMB 模型仓库</a> 和 <a href="https://github.com/ggml-org/llama.cpp/releases">llama.cpp 发布页</a> 获取下列文件。开发环境使用 Windows x64 build 13435（0c93da0d7）。使用支持 MiniCPM-V 4.7、视觉投影及 vision.py 启动参数的 Windows llama.cpp 构建，保留配套 DLL。权重和运行时不随源码分发。</p>
+<pre><code class="language-text">models/vision/MiniCPM-V-4_7-1B-Q8_0.gguf
+models/vision/mmproj-model-f16.gguf
+models/vision/runtime/llama-server.exe
+</code></pre>
+<pre><code class="language-powershell">.\.venv\Scripts\python.exe -X utf8 pineacam_app/monitor/test_vision.py
+</code></pre>
+<p>脚本生成 76 帧合成画面，红圆从左向右移动，蓝矩形保持在下方。检查输出的六个相对时间（毫秒）为 -4000、-1400、0、1200、4000、8400，再对照六句模型描述。实测首帧描述红圆靠左，末帧靠右，中间帧位置描述有偏差。脚本只断言采样时间，文字需人工核对。此实验验证本地推理链路，不能代表真实看护准确率。</p>
+<p>实现见 pineacam_app/monitor/vision.py 的 sheet、model_session、infer 及 host_app/ai/local.py。提示词限定可见事实，代码对部分不恰当输出回退到人工核对。模型服务仅监听本机。若启动失败，核对运行时参数兼容性、权重路径及可用内存。</p>
+</details><details id="test"><summary>运行与测试</summary><p>若独立窗口无法打开，在项目根目录运行以下命令，复制终端输出的本机地址到浏览器。不要分享带会话令牌的地址。</p>
+<pre><code class="language-powershell">.\.venv\Scripts\python.exe -m host_app --demo --no-open
+</code></pre>
+<p>按 Ctrl+C 停止服务。完整测试需要 Windows、Git for Windows 自带的 OpenSSL 或独立 OpenSSL，以及以下依赖。先生成 CAM 包，再运行自动化测试。</p>
+<p>当前版本在 Windows 上通过 285 项测试，另完成原生窗口、对讲失焦、临时安装、升级及回退验证。设备部署测试使用模拟环境。详见<a href="#deployment">设备部署</a>、<a href="#windows">Windows 验证</a>和<a href="#voice">可选语音验证</a>。</p>
+<pre><code class="language-powershell">.\.venv\Scripts\python.exe -m pip install -r requirements-test.txt
+.\.venv\Scripts\python.exe -X utf8 pineacam_app/babymind/package_cam.py
+.\.venv\Scripts\python.exe -X utf8 -m unittest discover
+</code></pre>
+</details><details id="pose-model"><summary>姿态模型说明</summary><p>默认发布的是 640×640 INT8 部署版，供 MaixCAM2 / AX630C 的虚拟 NPU 使用。请开启 AI ISP。两个文件应放在同一目录，安装器会在电脑和板端分别核对 SHA-256。</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>用途</th>
+<th>SHA-256</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>b.axmodel</td>
+<td>虚拟 NPU 推理参数与计算图</td>
+<td>acf70c21d1f4176a90aaa18af4375860d1e5708ba5f91315ad2a8f9c8438579d</td>
+</tr>
+<tr>
+<td>b.mud</td>
+<td>MaixPy YOLO11 姿态模型描述</td>
+<td>e252ebc98f8940458efa63054a217f8d0b43f65d91b4b9b18506ed516f569d31</td>
+</tr>
+</tbody>
+</table>
+<p>输入为 RGB 图像，输出按 COCO 17 个关键点处理。训练以 Ultralytics yolo11n-pose.pt 为基础，在 <a href="https://github.com/ostadabbas/Infant-Pose-Estimation">SyRIP</a> 衍生标注上微调。设备版使用 Pulsar2 6.0 Lite 转换。未提供原始图像、标注、校准集、训练脚本、训练检查点或中间转换文件。</p>
+<p>模型可能在遮挡、多人或低照度画面上漏检或将关键点匹配给错误的人。请回看原片，不要把姿态结果当作呼吸、健康或安全判断。备用板载模型为通用人体姿态模型，不能套用自训模型的测试结果。</p>
+<h2>分发前核对</h2>
+<p>Ultralytics 在<a href="https://docs.ultralytics.com/modes/train/">训练许可说明</a>中说明默认训练权重适用 AGPL-3.0。应核对项目实际许可、对应源码要求、SyRIP 使用条件及转换工具条款。该说明不额外授予分发授权。哭声模型来源另见 <a href="#cry-model">cry-model.md</a>。</p>
+</details><details id="cry-model"><summary>哭声模型说明</summary><p>在 CAM 0.3.12 的触屏打开「哭声提示」并确认后，麦克风子进程在本地计算特征。只授权电脑听音时不运行分类器。重启后提示关闭。分类器不持久化原始音频，不自动授权电脑听音。触发后继续走现有 sound 提醒与事件录像流程，录像是否开启由独立开关控制。</p>
+<h2>模型来源与训练条件</h2>
+<ul>
+<li>使用 Karol J. Piczak 整理的 <a href="https://github.com/karolpiczak/ESC-50#license">ESC-10 环境声子集</a>，来源为 Freesound 贡献者，按 <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> 使用。原始文件、作者和许可见<a href="https://github.com/karolpiczak/ESC-50/blob/master/LICENSE">逐条归属清单</a>。仅使用元数据 esc10 为 true 的 400 条样本。相机包仅包含训练权重与推理代码。</li>
+<li>仅附推理参数和推理代码。抽取官方第 1 至 4 折训练，按原始音频文件分组，第 5 折只做评估。训练时重采样至 16 kHz 单声道，使用随机时间平移、增益与噪声增强。</li>
+<li>每 40 毫秒处理一次，提取 31 个频率上的对数功率及能量，汇总最近一秒的均值、标准差和平均绝对差。分类器有 24 个 ReLU 隐藏单元，每 400 毫秒更新一次分数。连续三个窗口分数至少为 0.75 才产生提示，最早约 1.8 秒。分数没有校准为现实环境中的概率。</li>
+</ul>
+<h2>验证与限制</h2>
+<table>
+<thead>
+<tr>
+<th>第 5 折，每段 5 秒</th>
+<th style="text-align:right">触发</th>
+<th style="text-align:right">未触发</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>哭声</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>其他环境声</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">69</td>
+</tr>
+</tbody>
+</table>
+<p>用相机部署的纯 Python 推理代码在开发电脑重放第 5 折 PCM，结果与训练脚本一致。误报包括 2 段钟表声和 1 段喷嚏。第 5 折只有 8 个哭声片段，其他类别只有狗叫、下雨、海浪、喷嚏声、钟表、直升机、鸡鸣、火焰与电锯。未涵盖足够的家庭说话声、电视、玩具及混响环境。该实验不能推算家庭使用时的误报率或漏报率。分类器不能判断声源身份或哭泣原因。</p>
+</details><details id="credits"><summary>范围与归属</summary><p><strong>自有代码采用 <a href="LICENSE">GNU AGPL-3.0-only</a></strong>，涵盖松果 CAM、上位机、Windows 原生程序和构建脚本中的原创代码。预训练与自训模型、界面素材、品牌和第三方组件分别列于<a href="THIRD_PARTY.md">授权说明</a>，请在公开分发前核对对应授权。</p>
+<p>本仓库包含 Windows 安装器源码，不附带已编译的安装器、家庭数据、设备凭据、签名私钥、训练数据或训练工具。MiniCPM、VoxCPM2 和运行时按需另配。更新模块仅包含验签公钥。</p>
+<ul>
+<li>host_app/ui/jsQR.js 保留 jsQR 1.4.0 的 Apache 2.0 声明。</li>
+<li>pineacam_app/monitor/qrcodegen.py 保留 Project Nayuki 的 MIT 声明。</li>
+<li>哭声模型含训练参数，ESC-10 数据来源、署名和局限见 <a href="#cry-model">模型说明</a>。未附训练音频。</li>
+<li>panel.png 与 rocking.png 为 BabyMonitor 日常主题衍生资源。动图机身来自项目的 MaixCAM2 参考装配渲染，屏幕展示白天看护、活动记录与夜间模式。</li>
+</ul>
+</details><details id="source"><summary>源码导航</summary><p>电脑端从 <a href="host_app/__main__.py">host_app/<strong>main</strong>.py</a> 启动，松果 CAM 从 <a href="pineacam_app/babymind/main.py">pineacam_app/babymind/main.py</a> 启动。查看 MiniCPM-V 如何抽帧和解读录像，请从 <a href="pineacam_app/monitor/vision.py">vision.py</a> 开始。</p>
+<pre><code class="language-text">BabyMind/
+├── assets/                             # 设备端资源
+│   └── pose/                           # 自训姿态模型
+│       ├── b.axmodel
+│       └── b.mud
+├── docs/                               # 界面预览与模型说明
+│   ├── BabyMind-90s.mp4                # 90 秒宣传片
+│   ├── cam-demo.gif                    # 设备界面动画
+│   ├── cam.png
+│   ├── cry-model.md
+│   ├── deployment.md                   # 首次安装、验收与恢复
+│   ├── pc-diary.png
+│   ├── pc-events.png
+│   ├── pc-motion.webp                  # 看护台 3D 动作演示
+│   ├── pc-nursery.png
+│   ├── pc-story.png                    # 家长声音克隆与睡前故事
+│   ├── pose-model.md
+│   ├── promo-cover.jpg                 # 宣传片封面
+│   ├── voice.md                        # 本机语音配置
+│   ├── windows.md                      # 原生版构建和验证
+│   ├── 上位机使用说明.md
+│   └── 上位机验证记录.md
+├── host_app/                           # 电脑上位机
+│   ├── ai/                             # 模型服务、权限与用量管理
+│   │   ├── __init__.py
+│   │   ├── gate.py
+│   │   ├── key_store.py
+│   │   ├── limits.py
+│   │   ├── local.py
+│   │   ├── map.py
+│   │   ├── mock.py
+│   │   ├── service.py
+│   │   ├── settings.py
+│   │   ├── transport.py
+│   │   ├── types.py
+│   │   └── usage.py
+│   ├── ui/                             # 上位机网页界面
+│   │   ├── ai.css
+│   │   ├── ai.js
+│   │   ├── app.js
+│   │   ├── avatar.js
+│   │   ├── baby_rig.js
+│   │   ├── capture.js
+│   │   ├── care.js
+│   │   ├── devices.css
+│   │   ├── devices.js
+│   │   ├── diary.js
+│   │   ├── events.js
+│   │   ├── export.js
+│   │   ├── index.html
+│   │   ├── intercom.css
+│   │   ├── intercom.js
+│   │   ├── jsQR.js
+│   │   ├── nursery.js
+│   │   ├── pose_continuity.js
+│   │   ├── qa.js
+│   │   ├── report.js
+│   │   ├── setup.js
+│   │   ├── story.js
+│   │   ├── style.css
+│   │   ├── system.js
+│   │   ├── trends.js
+│   │   └── workspace.css
+│   ├── __init__.py
+│   ├── __main__.py                     # 电脑端启动入口
+│   ├── alerts.py
+│   ├── companion.py
+│   ├── demo.py
+│   ├── desktop.py
+│   ├── device.py
+│   ├── diary.py
+│   ├── events.py
+│   ├── export.py
+│   ├── intercom.py
+│   ├── pairing.py
+│   ├── preferences.py
+│   ├── report.py
+│   ├── server.py
+│   ├── service.py
+│   ├── story.py
+│   ├── update_key.py
+│   ├── updates.py
+│   ├── voice_loader.py                 # VoxCPM2 分批加载
+│   └── win_tray.py
+├── pineacam_app/                       # 松果 CAM 应用与两端共用模块
+│   ├── babymind/                       # 触屏应用、打包与部署
+│   │   ├── app.yaml
+│   │   ├── appearance.py
+│   │   ├── deploy.py
+│   │   ├── main.py                     # CAM 触屏入口
+│   │   ├── package_cam.py              # 生成 CAM 应用包
+│   │   ├── panel.png
+│   │   └── rocking.png
+│   └── monitor/                        # 设备看护服务、电脑端推理与测试
+│       ├── board_link.py
+│       ├── carelog.py
+│       ├── clips.py
+│       ├── cry.py
+│       ├── cry_weights.py
+│       ├── daily.py
+│       ├── feed.py
+│       ├── index.html
+│       ├── monitor.py                  # 看护服务入口
+│       ├── motion.py
+│       ├── observations.py
+│       ├── pairing.py
+│       ├── qrcodegen.py
+│       ├── questions.py
+│       ├── retrieval.py
+│       ├── sound.py
+│       ├── speaker.py
+│       ├── test_clips.py
+│       ├── test_motion.py
+│       ├── test_observations.py
+│       ├── test_questions.py
+│       ├── test_vision.py              # 合成画面推理示例
+│       ├── tracking.py
+│       ├── vision.py                   # 电脑端 MiniCPM-V 推理
+│       └── watch.py
+├── tests/                              # 双端回归测试
+│   ├── __init__.py
+│   ├── test_alerts.py
+│   ├── test_board_link.py
+│   ├── test_camera_panel.py
+│   ├── test_carelog.py
+│   ├── test_daily_setup.py
+│   ├── test_host_ai.py
+│   ├── test_host_desktop.py
+│   ├── test_host_release.py
+│   ├── test_intercom.py
+│   ├── test_pc012.py
+│   ├── test_sound.py
+│   ├── test_story.py
+│   ├── test_watch.py
+│   └── test_watch_transport.py
+├── validation/                         # 安装、原生窗口与真实语音验证
+│   ├── native_chrome_layout.cjs
+│   ├── native_focus.py
+│   ├── native_window.py
+│   ├── setup_test.py
+│   ├── SetupTest.cs
+│   └── voice_local.py
+├── windows/                            # Windows 原生版源码
+│   ├── Launcher.cs
+│   ├── NativeHost.cs
+│   ├── NativeHost.manifest
+│   └── Setup.cs
+├── .gitattributes
+├── .gitignore
+├── build_host_release.py               # 打包、校验与构建安装器
+├── BuildWindows.cmd                    # 构建 Windows 原生发行包
+├── Host.cmd                            # 连接真机
+├── HostDemo.cmd                        # 无硬件演示
+├── LICENSE                             # AGPL-3.0-only
+├── README.html                         # 本地网页预览
+├── README.md
+├── requirements-test.txt
+├── requirements-voice.txt
+├── requirements.txt
+├── setup_cam.py                        # 设备预检、安装与服务验证
+├── SetupHost.cmd                       # 安装 Windows 上位机依赖
+├── test_deploy.py                      # 部署流程测试
+├── test_host_app.py                    # 上位机测试
+└── THIRD_PARTY.md                      # 模型、素材及第三方授权边界
+</code></pre>
+</details></section></main><footer><small>BabyMind · 少翻录像，多陪一会儿。</small><a href="#top">回到顶部 ↑</a></footer>
+<script>
+const film=document.querySelector('#film video'),chapters=[...document.querySelectorAll('[data-second]')];
+function playAt(t){film.currentTime=t;film.play().catch(()=>{film.controls=true})}
+document.querySelector('#watch').onclick=()=>playAt(0);
+chapters.forEach(b=>b.onclick=()=>playAt(Number(b.dataset.second)));
+film.ontimeupdate=()=>chapters.forEach((b,i)=>b.classList.toggle('current',film.currentTime>=Number(b.dataset.second)&&film.currentTime<Number(chapters[i+1]?.dataset.second||73.36)));
+const buttons=[...document.querySelectorAll('.tabs button')],shots=[...document.querySelectorAll('.shot')];
+function show(n){shots.forEach((s,i)=>{s.hidden=n!==i;buttons[i].setAttribute('aria-pressed',String(n===i))})}
+buttons.forEach((b,i)=>b.onclick=()=>show(i));show(0);
+function jump(){const item=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(item?.tagName==='DETAILS'){item.open=true;item.scrollIntoView()}}
+addEventListener('hashchange',jump);document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{if(a.hash===location.hash)jump()}));jump()
+</script></body></html>

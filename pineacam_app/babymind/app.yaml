@@ -1,0 +1,33 @@
+id: babymind
+name: BabyMind
+name[zh]: 宝宝看护
+version: 0.3.12
+author: BabyMind
+icon: icon.png
+desc: Local activity monitor for PineaCAM
+desc[zh]: 本地姿态分析与活动记录
+files:
+  - app.yaml
+  - icon.png
+  - panel.png
+  - rocking.png
+  - main.py
+  - appearance.py
+  - service.py
+  - motion.py
+  - observations.py
+  - tracking.py
+  - watch.py
+  - clips.py
+  - questions.py
+  - daily.py
+  - sound.py
+  - cry.py
+  - cry_weights.py
+  - pairing.py
+  - qrcodegen.py
+  - carelog.py
+  - feed.py
+  - speaker.py
+  - index.html
+
