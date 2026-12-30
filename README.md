@@ -10,7 +10,7 @@
 
 **只记得一个黄色圆环，能找到宝宝伸手的那一刻吗？** 点击封面观看 90 秒演示。本片为纯音乐版，也可以在 [在线网页版](https://lolrustynail.github.io/BabyMind/#film)（或本地打开 [README.html](README.html)）中按章节播放。
 
-*片中使用 Blender 仿真和早期界面，测试结果来自合成场景。Tab5 回放与手机协作是规划演示，当前交付范围为松果 CAM 和 Windows 上位机。*
+*片中使用 Blender 仿真与当前界面，测试结果来自合成场景。Tab5 回放与手机协作是规划演示，当前交付范围为松果 CAM 和 Windows 上位机。*
 
 > [!TIP]
 > 推荐查看完整图文排版与在线视频演示：[BabyMind 在线网页版](https://lolrustynail.github.io/BabyMind/)；如已下载源码，也可以在浏览器中直接打开同目录的 [README.html](README.html)。
